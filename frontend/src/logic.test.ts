@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEvents } from "./api";
-import { parseCommand, stripWake } from "./commands";
+import { parseCommand, soundsLikeRequest, stripWake } from "./commands";
 import { clock, duration, minutes, speakable, takeSentences } from "./format";
 
 describe("voice commands", () => {
@@ -22,6 +22,15 @@ describe("voice commands", () => {
     expect(stripWake("Hey chef, how hot?")).toEqual({ woke: true, text: "how hot?" });
     expect(stripWake("ask the chef")).toEqual({ woke: false, text: "ask the chef" });
   });
+});
+
+describe("hands-free requests", () => {
+  it.each(["How do I know when it's done?", "um, what heat should this be on", "Set a timer for ten minutes", "double it", "I don\u2019t have any butter",
+    "okay so can I use oil instead", "my sauce is too thin", "find me something with lamb"])("answers: %s", (said) => expect(soundsLikeRequest(said)).toBe(true));
+
+  it.each(["dinner's nearly ready everyone", "pass me the salt", "yeah that was great", "what", "the kids are home"])(
+    "ignores: %s", (said) => expect(soundsLikeRequest(said)).toBe(false),
+  );
 });
 
 describe("event stream", () => {

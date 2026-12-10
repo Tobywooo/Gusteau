@@ -3,7 +3,7 @@ const PATHS = {
   next: "m9 5 7 7-7 7",
   back: "m15 5-7 7 7 7",
   close: "M6 6l12 12M18 6 6 18",
-  chat: "M4 5h16v11H9l-5 4V5Z",
+  expand: "m6 15 6-6 6 6",
   clock: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
   sound: "M4 10v4h4l5 4V6l-5 4H4ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11",
   mute: "M4 10v4h4l5 4V6l-5 4H4ZM17 10l4 4M21 10l-4 4",

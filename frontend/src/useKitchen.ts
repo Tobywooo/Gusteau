@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, chat } from "./api";
-import { parseCommand, stripWake } from "./commands";
+import { parseCommand, soundsLikeRequest, stripWake } from "./commands";
 import { takeSentences } from "./format";
 import type { Action, Message, Recipe, Session, Timer } from "./types";
 import { type Listening, useSpeech } from "./useSpeech";
@@ -32,11 +32,13 @@ export function useKitchen() {
   const [busy, setBusy] = useState(false);
   const [voice, setVoice] = useState(false);
   const [resume, setResume] = useState<{ recipe: Recipe; step: number; scale: number } | null>(null);
-  const [chatOpen, setChatOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false); // expanded to full screen; only phones have this, elsewhere it is always in full view
+  const [notice, setNotice] = useState(""); // short feedback about what hands-free just heard
 
   const session = useRef<Promise<string> | null>(null);
   const request = useRef<AbortController | null>(null);
   const followUpUntil = useRef(0);
+  const answering = useRef(false); // the speech playing now is an answer, not a recipe step
   const openId = useRef(route.page === "home" ? "" : route.id);
   const live = useRef({ route, recipe, step, scale, timers, voice });
   useEffect(() => {
@@ -114,7 +116,7 @@ export function useKitchen() {
         setScale(1);
       }
       setRoute(next);
-      window.scrollTo(0, 0);
+      document.querySelector("main")?.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", changed);
     return () => window.removeEventListener("hashchange", changed);
@@ -141,12 +143,24 @@ export function useKitchen() {
   // -------------------------------------------------------------- actions
 
   const speech = useSpeech((text, mode) => hear(text, mode));
-  const { say, hush } = speech;
+  const { say, hush, speaking } = speech;
+
+  useEffect(() => {
+    // The microphone is off while Gusteau talks, so time for a follow-up starts when he finishes.
+    if (!speaking && answering.current) followUpUntil.current = Date.now() + FOLLOW_UP_MS;
+  }, [speaking]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const clear = window.setTimeout(() => setNotice(""), 6000);
+    return () => window.clearTimeout(clear);
+  }, [notice]);
 
   const readStep = useCallback(
     (n: number) => {
       const current = live.current.recipe;
       if (!current) return;
+      answering.current = false;
       hush();
       say(n === 0 ? "Let's get everything ready. Gather and measure your ingredients." : `Step ${n}. ${current.steps[n - 1]?.text ?? ""}`);
     },
@@ -215,10 +229,14 @@ export function useKitchen() {
       const controller = new AbortController();
       request.current = controller;
       hush();
+      answering.current = true;
+      followUpUntil.current = 0; // until he answers, only "Chef" or a clear question can replace this one
+      setNotice("");
       setBusy(true);
       const replyId = uid();
       const update = (change: (m: Message) => Message) => setMessages((all) => all.map((m) => (m.id === replyId ? change(m) : m)));
-      setMessages((all) => [...all, { id: uid(), role: "user", content: text }, { id: replyId, role: "assistant", content: "" }]);
+      setMessages((all) => [...all.map((m) => (m.role === "assistant" && !m.content && !m.results ? { ...m, content: "Stopped." } : m)),
+        { id: uid(), role: "user", content: text }, { id: replyId, role: "assistant", content: "" }]);
 
       const now = live.current;
       const open = now.route.page === "home" ? null : now.recipe;
@@ -279,6 +297,7 @@ export function useKitchen() {
   const hear = (text: string, mode: Listening) => {
     const command = parseCommand(text);
     const { route: where, step: at } = live.current;
+    setNotice("");
     if (command?.type === "quiet") {
       setTimers((now) => now.filter((t) => t.ends_at > Date.now())); // "stop" also silences a ringing timer
       return hush();
@@ -290,11 +309,14 @@ export function useKitchen() {
       return showStep(command.step);
     }
     const { woke, text: question } = stripWake(text);
-    if (mode === "handsfree" && !woke && Date.now() > followUpUntil.current) return; // kitchen chatter isn't for Gusteau
-    if (question.trim()) void ask(question);
-    else if (woke) {
+    const forGusteau = mode === "once" || woke || Date.now() < followUpUntil.current || soundsLikeRequest(question);
+    if (!forGusteau) return setNotice(`Heard “${text}”. Say “Chef” first if that was for me.`);
+    if (question.trim()) {
+      void ask(question);
+    } else {
+      // Just "Chef": answer on screen, not aloud, because speaking would switch the microphone off as the question starts.
       followUpUntil.current = Date.now() + FOLLOW_UP_MS;
-      say("Yes, chef?");
+      setNotice("Yes, chef? I’m listening.");
     }
   };
 
@@ -322,10 +344,10 @@ export function useKitchen() {
 
   return useMemo(
     () => ({
-      route, recipe, problem, step, scale, timers, messages, busy, voice, resume, chatOpen, speech,
+      route, recipe, problem, step, scale, timers, messages, busy, voice, resume, chatOpen, notice, speech,
       setScale, setChatOpen, setResume, showStep, readStep, addTimer, removeTimer, ask, listen, startCooking, toggleVoice,
     }),
-    [route, recipe, problem, step, scale, timers, messages, busy, voice, resume, chatOpen, speech,
+    [route, recipe, problem, step, scale, timers, messages, busy, voice, resume, chatOpen, notice, speech,
       showStep, readStep, addTimer, removeTimer, ask, listen, startCooking, toggleVoice],
   );
 }

@@ -36,3 +36,13 @@ export function parseCommand(spoken: string): Command | null {
   }
   return null;
 }
+
+const FILLER = /^(?:(?:um+|uh+|er|okay|ok|so|well|and|right|now|please|alright|actually|oh)[ ,]+)+/i;
+const REQUEST =
+  /^(?:how|what|what's|whats|why|when|where|which|who|can|could|should|would|will|do|does|is|are|am i|did|have i|set|start|cancel|stop the|add|double|halve|triple|scale|make it|make this|convert|find|search|show|open|give me|tell me|explain|help|substitute|replace|swap|take me|go to|i don't have|i do not have|i'm out of|i ran out|i need|i want|i'm allergic|it looks|it's too|it is too|my \w+ (?:is|are|looks|won't|isn't|split|broke|burned|burnt))\b/;
+
+/** In hands-free mode: does this sound like something said to Gusteau, as opposed to other talk in the kitchen? */
+export function soundsLikeRequest(spoken: string): boolean {
+  const text = clean(spoken.replace(/\u2019/g, "'")).replace(FILLER, "");
+  return text.split(" ").length >= 2 && REQUEST.test(text);
+}

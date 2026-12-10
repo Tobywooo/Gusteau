@@ -31,12 +31,13 @@ svg { flex: none; }
 
 /* ---------------------------------------------------------------- frame */
 
-.app { min-height: 100dvh; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); }
-.app.with-chat { grid-template-columns: minmax(0, 1fr) 400px; }
-.top { grid-column: 1 / -1; position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+/* The page scrolls inside main, so the conversation and the talk button always stay in view. */
+.app { height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) clamp(280px, 32vw, 400px); }
+main { grid-column: 1; min-height: 0; overflow-y: auto; container-type: inline-size; }
+.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font: 700 1.35rem var(--display); color: var(--blue); text-decoration: none; }
 .top-title { margin-right: auto; font: 600 1.1rem/1.2 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.page { max-width: 1180px; margin: 0 auto; padding: 36px 20px 190px; }
+.page { max-width: 1180px; margin: 0 auto; padding: 36px 20px 60px; }
 .headline { font: 700 clamp(2rem, 5vw, 3.2rem)/1.08 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
 .lead { font-size: 1.15rem; color: var(--quiet); max-width: 60ch; }
 .notice { display: grid; gap: 14px; justify-items: center; padding: 70px 20px; text-align: center; color: var(--quiet); }
@@ -60,10 +61,10 @@ svg { flex: none; }
 .resume { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 32px; padding: 14px 20px; border-radius: 14px; background: var(--heat-soft); }
 .resume p { margin-right: auto; }
 .search { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 28px; }
-.search-box { flex: 1 1 320px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--quiet); }
+.search-box { flex: 1 1 280px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--quiet); }
 .search-box:focus-within { border-color: var(--blue); outline: 2px solid var(--blue); }
 .search-box input { flex: 1; min-width: 0; height: 54px; border: 0; outline: 0; background: none; color: var(--ink); }
-.search select { flex: 0 1 170px; min-width: 0; height: 57px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); }
+.search select { flex: 0 1 145px; min-width: 0; height: 57px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); }
 .hint { margin: -14px 0 20px; color: var(--quiet); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 28px 20px; }
 .card { display: grid; gap: 4px; color: inherit; text-decoration: none; }
@@ -104,8 +105,7 @@ figcaption { margin-top: 6px; font-size: 0.8rem; color: var(--quiet); overflow-w
 
 /* ------------------------------------------------------------- cooking: read from across the kitchen */
 
-.app.cook { height: 100dvh; }
-.cook main { min-height: 0; container-type: inline-size; }
+.cook main { grid-row: 2 / -1; overflow: hidden; }
 .cook-screen { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .progress { display: flex; gap: 4px; padding: 0 20px; background: var(--card); }
 .progress button { flex: 1; height: 26px; padding: 8px 0; }
@@ -143,11 +143,10 @@ figcaption { margin-top: 6px; font-size: 0.8rem; color: var(--quiet); overflow-w
 
 /* ---------------------------------------------------------------- voice */
 
-.dock { position: fixed; bottom: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: center; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); }
-.with-chat .dock { right: 400px; }
+.dock { grid-column: 1; display: flex; justify-content: center; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); }
 .voice { position: relative; }
 .voice-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
-.voice-status { position: absolute; bottom: calc(100% + 22px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(560px, 88vw); padding: 10px 18px; border-radius: 14px; background: var(--ink); color: #fff; text-align: center; }
+.voice-status { position: absolute; bottom: calc(100% + 22px); left: 50%; transform: translateX(-50%); width: max-content; z-index: 2; max-width: min(560px, 60vw); padding: 10px 18px; border-radius: 14px; background: var(--ink); color: #fff; text-align: center; }
 .voice-hint { pointer-events: none; animation: fade 0.5s 5s forwards; }
 @keyframes fade { to { opacity: 0; visibility: hidden; } }
 .voice-problem { display: flex; align-items: center; gap: 10px; background: var(--alarm); text-align: left; }
@@ -170,8 +169,9 @@ figcaption { margin-top: 6px; font-size: 0.8rem; color: var(--quiet); overflow-w
 
 /* ----------------------------------------------------------------- chat */
 
-.chat { grid-column: 2; grid-row: 2 / -1; position: sticky; top: 69px; height: calc(100dvh - 69px); z-index: 2; display: flex; flex-direction: column; background: var(--card); border-left: 1px solid var(--line); }
+.chat { grid-column: 2; grid-row: 2 / -1; min-height: 0; display: flex; flex-direction: column; background: var(--card); border-left: 1px solid var(--line); }
 .chat header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 10px 20px; }
+.chat-size { display: none; }
 .chat h2 { font: 600 1.25rem var(--display); }
 .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px 20px 16px; }
 .chat-empty, .thinking { color: var(--quiet); }
@@ -190,30 +190,44 @@ figcaption { margin-top: 6px; font-size: 0.8rem; color: var(--quiet); overflow-w
 .chat form { display: flex; gap: 8px; padding: 12px 20px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 .chat form input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; }
 
-/* ---------------------------------------------------------- small screens */
+/* ------------------------------------------- narrow columns: depends on the space beside the conversation */
 
-@media (max-width: 1000px) {
+@container (max-width: 760px) {
   .slide { flex-direction: column; gap: 24px; }
   .slide > div { margin: 0; flex: none; }
   .strip { flex: none; align-self: stretch; max-height: none; overflow: visible; }
-  .app.with-chat { grid-template-columns: minmax(0, 1fr); }
-  .chat { position: fixed; inset: 0; z-index: 5; height: auto; border: 0; }
-  .with-chat .dock { right: 0; }
-}
-@media (max-width: 760px) {
-  .top { flex-wrap: wrap; padding: 8px 12px; gap: 8px; }
-  .timers { order: 3; flex-basis: 100%; }
-  .top .pill { margin-left: auto; }
-  .top-title { flex: 1; margin: 0; }
   .page { padding-top: 24px; }
   .search select { flex: 1 1 30%; padding: 0 6px; }
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
   .overview-head.with-photo, .columns { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .progress { gap: 2px; padding: 0 12px; }
   .controls { grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); }
   .controls .voice { grid-column: 1 / -1; grid-row: 1; }
   .move { height: 64px; }
-  .talk { width: 64px; height: 64px; }
+}
+@container (max-width: 520px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+  .progress { gap: 2px; padding: 0 12px; }
+}
+
+/* ------------------------------------------- phones: the conversation sits under the page and can be expanded */
+
+@media (max-width: 700px) {
+  .app { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+  .top { flex-wrap: wrap; padding: 6px 12px; gap: 6px; }
+  .timers { order: 3; flex-basis: 100%; }
+  .top-title { flex: 1; margin: 0; }
+  .cook main { grid-row: 2; }
+  .controls { padding-bottom: 10px; }
+  .chat { grid-column: 1; grid-row: auto; height: 176px; border-left: 0; border-top: 1px solid var(--line); }
+  .chat header, .ideas { display: none; }
+  .chat-log { padding: 10px 16px; gap: 8px; font-size: 0.95rem; }
+  .chat form { padding: 8px 12px max(8px, env(safe-area-inset-bottom)); }
+  .chat-size { display: grid; }
+  .chat-expanded .chat { position: fixed; inset: 0; z-index: 5; height: auto; background: var(--card); }
+  .chat-expanded .chat header { display: flex; }
+  .chat-expanded .ideas { display: flex; }
+  .voice-status { max-width: 88vw; }
+  .talk, .move { height: 56px; }
+  .talk { width: 56px; }
   .voice-row { gap: 8px; }
   .voice .pill { padding: 8px 12px; font-size: 0.9rem; }
 }

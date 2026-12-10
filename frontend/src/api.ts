@@ -9,7 +9,8 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let resp: Response;
   try {
-    resp = await fetch(`/api${path}`, init);
+    // no-store: browsers remember permanent redirects, so one from a misconfigured server would otherwise stick after the fix.
+    resp = await fetch(`/api${path}`, { ...init, cache: "no-store" });
   } catch {
     throw new ApiError("Can't reach the kitchen server. Check your connection, or reload the page to sign in again.", 0);
   }

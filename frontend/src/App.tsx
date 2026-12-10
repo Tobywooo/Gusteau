@@ -9,10 +9,10 @@ import { go, useKitchen } from "./useKitchen";
 
 export function App() {
   const kitchen = useKitchen();
-  const { route, recipe, problem, chatOpen, setChatOpen } = kitchen;
+  const { route, recipe, problem, chatOpen } = kitchen;
   const cooking = route.page === "cook";
   return (
-    <div className={`app ${route.page}${chatOpen ? " with-chat" : ""}`}>
+    <div className={`app ${route.page}${chatOpen ? " chat-expanded" : ""}`}>
       <header className="top">
         {cooking && recipe ? (
           <>
@@ -23,9 +23,6 @@ export function App() {
           <a className="brand" href="#/"><img src="/icon.svg" alt="" width={36} height={36} />Gusteau</a>
         )}
         <Timers kitchen={kitchen} />
-        <button className={chatOpen ? "pill on" : "pill"} aria-expanded={chatOpen} onClick={() => setChatOpen(!chatOpen)}>
-          <Icon name="chat" size={20} /><span>Ask</span>
-        </button>
       </header>
       <main>
         {route.page === "home" && <Home kitchen={kitchen} />}
@@ -36,7 +33,7 @@ export function App() {
         {route.page === "recipe" && recipe && <Overview key={recipe.id} kitchen={kitchen} recipe={recipe} />}
         {cooking && recipe && <Cook kitchen={kitchen} recipe={recipe} />}
       </main>
-      {chatOpen && <Chat kitchen={kitchen} />}
+      <Chat kitchen={kitchen} />
       {!cooking && <footer className="dock"><Voice kitchen={kitchen} /></footer>}
     </div>
   );

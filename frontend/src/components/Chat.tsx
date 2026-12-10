@@ -10,14 +10,14 @@ const IDEAS = {
 };
 
 export function Chat({ kitchen }: { kitchen: Kitchen }) {
-  const { messages, busy, ask, setChatOpen, route } = kitchen;
+  const { messages, busy, ask, chatOpen, setChatOpen, route } = kitchen;
   const [draft, setDraft] = useState("");
-  const end = useRef<HTMLDivElement>(null);
+  const log = useRef<HTMLDivElement>(null);
   const last = messages[messages.length - 1];
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [messages.length, last?.content]);
+    log.current?.scrollTo(0, log.current.scrollHeight);
+  }, [messages.length, last?.content, last?.results, chatOpen]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -29,9 +29,9 @@ export function Chat({ kitchen }: { kitchen: Kitchen }) {
     <aside className="chat" aria-label="Conversation with Gusteau">
       <header>
         <h2>Ask Gusteau</h2>
-        <button className="icon-button" onClick={() => setChatOpen(false)} aria-label="Close conversation"><Icon name="close" /></button>
+        <button className="icon-button chat-size" onClick={() => setChatOpen(false)} aria-label="Make the conversation smaller"><Icon name="close" /></button>
       </header>
-      <div className="chat-log" aria-live="polite">
+      <div className="chat-log" aria-live="polite" ref={log}>
         {messages.length === 0 && <p className="chat-empty">Ask about a technique, a swap, a timer or what to cook. Everything said aloud shows up here too.</p>}
         {messages.map((message) => (
           <div key={message.id} className={`bubble ${message.role}${message.failed ? " failed" : ""}`}>
@@ -50,7 +50,6 @@ export function Chat({ kitchen }: { kitchen: Kitchen }) {
             )}
           </div>
         ))}
-        <div ref={end} />
       </div>
       {!busy && messages.length < 2 && (
         <div className="ideas">
@@ -58,6 +57,7 @@ export function Chat({ kitchen }: { kitchen: Kitchen }) {
         </div>
       )}
       <form onSubmit={submit}>
+        {!chatOpen && <button type="button" className="icon-button chat-size" onClick={() => setChatOpen(true)} aria-label="Show the whole conversation"><Icon name="expand" /></button>}
         <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type a question" aria-label="Question" maxLength={1000} />
         <button className="icon-button solid" aria-label="Send" disabled={!draft.trim()}><Icon name="send" /></button>
       </form>
