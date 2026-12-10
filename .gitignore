@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Gusteau
+node_modules/
+frontend/dist/
+local.settings.json
+.localdata/
+import-cache/
+.claude/settings.local.json
+~$*

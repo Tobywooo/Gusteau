@@ -1,0 +1,43 @@
+# Run by hand from the Actions tab: loads the Wikibooks recipes into Azure Storage and AI Search (about 5 minutes).
+# Uses the same secrets and variables as deploy-backend.yml. Running it again updates recipes instead of duplicating them.
+name: Import recipes
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "How many recipes to import (0 = all)"
+        default: "0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-recipes
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r backend/requirements.txt
+      - name: Import
+        env:
+          LIMIT: ${{ inputs.limit }}
+          AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
+          AZURE_SEARCH_ENDPOINT: ${{ secrets.AZURE_SEARCH_ENDPOINT || vars.AZURE_SEARCH_ENDPOINT }}
+          AZURE_SEARCH_API_KEY: ${{ secrets.AZURE_SEARCH_API_KEY }}
+          AZURE_SEARCH_INDEX_NAME: ${{ vars.AZURE_SEARCH_INDEX_NAME }}
+          LLM_API_BASE_URL: ${{ secrets.LLM_API_BASE_URL || vars.LLM_API_BASE_URL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL || vars.LLM_MODEL }}
+          EMBEDDING_API_BASE_URL: ${{ secrets.EMBEDDING_API_BASE_URL || vars.EMBEDDING_API_BASE_URL }}
+          EMBEDDING_API_KEY: ${{ secrets.EMBEDDING_API_KEY }}
+          EMBEDDING_MODEL: ${{ secrets.EMBEDDING_MODEL || vars.EMBEDDING_MODEL }}
+          EMBEDDING_DIMENSIONS: ${{ secrets.EMBEDDING_DIMENSIONS || vars.EMBEDDING_DIMENSIONS }}
+          TABLE_PREFIX: ${{ vars.TABLE_PREFIX }}
+        run: python scripts/import_wikibooks.py --limit "$LIMIT"

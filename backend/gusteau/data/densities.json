@@ -1,0 +1,14 @@
+{
+  "note": "Approximate grams per US cup for common ingredients. Actual weight varies with packing; show results as approximate.",
+  "grams_per_cup": {
+    "flour": 120, "bread flour": 120, "whole wheat flour": 113, "almond flour": 96, "rice flour": 142,
+    "cornstarch": 112, "cornflour": 112, "cornmeal": 138, "semolina": 163,
+    "sugar": 198, "brown sugar": 213, "powdered sugar": 113, "icing sugar": 113, "confectioners sugar": 113,
+    "cocoa": 84, "butter": 227, "margarine": 227, "oil": 198, "shortening": 184, "lard": 205,
+    "milk": 227, "buttermilk": 227, "cream": 227, "yogurt": 227, "sour cream": 227, "cream cheese": 227,
+    "water": 237, "stock": 237, "broth": 237, "wine": 235, "vinegar": 238, "honey": 336, "maple syrup": 312,
+    "molasses": 340, "syrup": 312, "rice": 198, "oats": 89, "breadcrumbs": 112, "panko": 50,
+    "parmesan": 100, "cheddar": 113, "cheese": 113, "walnuts": 113, "almonds": 142, "pecans": 113, "raisins": 149,
+    "chocolate chips": 170, "peanut butter": 270, "salt": 288, "lentils": 192, "chickpeas": 180
+  }
+}

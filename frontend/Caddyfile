@@ -1,0 +1,46 @@
+# Serves the built site and forwards /api to the Azure Function App, adding the function key so browsers never see it.
+# BACKEND_ORIGIN and BACKEND_FUNCTION_KEY come from the container's environment (deploy/.env on Unraid).
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	log
+
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self' https://*.wikimedia.org; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		Permissions-Policy "microphone=(self), screen-wake-lock=(self), camera=(), geolocation=()"
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Content-Type-Options nosniff
+		-Server
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy {$BACKEND_ORIGIN} {
+			header_up Host {upstream_hostport}
+			header_up x-functions-key {$BACKEND_FUNCTION_KEY}
+			header_up -Cookie
+			# Pass each piece of a streamed reply on immediately.
+			flush_interval -1
+		}
+	}
+
+	handle {
+		root * /srv
+		encode zstd gzip
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@page not path /assets/*
+		header @page Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

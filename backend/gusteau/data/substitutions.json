@@ -1,0 +1,33 @@
+{
+  "note": "Common kitchen substitutions. Results differ from the original, so the assistant presents these as suggestions.",
+  "substitutions": [
+    {"ingredient": "buttermilk", "aliases": [], "options": ["1 tbsp lemon juice or white vinegar topped up to 1 cup with milk, rested 5 minutes", "Plain yogurt thinned with a little milk"]},
+    {"ingredient": "butter", "aliases": ["unsalted butter", "salted butter"], "options": ["Neutral oil for sautéing, about three-quarters of the amount", "Margarine in equal amounts for baking; avoid reduced-fat spreads"]},
+    {"ingredient": "egg", "aliases": ["eggs"], "options": ["For binding in baking: 1 tbsp ground flaxseed mixed with 3 tbsp water, rested 5 minutes, per egg", "For moisture in cakes: 1/4 cup unsweetened applesauce per egg"]},
+    {"ingredient": "red wine", "aliases": ["burgundy", "burgundy wine"], "options": ["Beef or mushroom stock with a splash of red wine vinegar", "Unsweetened grape or cranberry juice with a splash of vinegar"]},
+    {"ingredient": "white wine", "aliases": ["dry white wine", "vermouth"], "options": ["Chicken or vegetable stock with a squeeze of lemon", "Dry vermouth, using slightly less"]},
+    {"ingredient": "brandy", "aliases": ["cognac"], "options": ["Extra stock with a little apple juice; skip any flambé step", "Dry sherry or whisky"]},
+    {"ingredient": "cream", "aliases": ["heavy cream", "double cream", "whipping cream"], "options": ["For sauces: 3/4 cup milk with 1/4 cup melted butter per cup; it won't whip", "Full-fat crème fraîche"]},
+    {"ingredient": "creme fraiche", "aliases": ["crème fraîche"], "options": ["Full-fat sour cream, stirred in off the heat so it doesn't split"]},
+    {"ingredient": "sour cream", "aliases": [], "options": ["Full-fat plain Greek yogurt in equal amounts"]},
+    {"ingredient": "milk", "aliases": ["whole milk"], "options": ["Unsweetened oat or soy milk in equal amounts", "Half evaporated milk, half water"]},
+    {"ingredient": "shallot", "aliases": ["shallots"], "options": ["Finely chopped red or yellow onion with a small pinch of garlic"]},
+    {"ingredient": "leek", "aliases": ["leeks"], "options": ["Mild yellow onion or the white part of spring onions"]},
+    {"ingredient": "garlic", "aliases": ["garlic clove", "cloves garlic"], "options": ["1/8 tsp garlic powder per clove"]},
+    {"ingredient": "lemon juice", "aliases": ["lemon"], "options": ["Lime juice in equal amounts", "White wine vinegar, using half as much"]},
+    {"ingredient": "fresh herbs", "aliases": ["thyme", "rosemary", "parsley", "basil", "tarragon"], "options": ["Dried herbs, using about one third of the amount, added earlier in cooking"]},
+    {"ingredient": "bouquet garni", "aliases": [], "options": ["A bay leaf with a little dried thyme and parsley, or a teaspoon of mixed dried herbs"]},
+    {"ingredient": "cornstarch", "aliases": ["cornflour", "corn starch"], "options": ["Plain flour, using twice as much and simmering a few minutes to cook out the raw taste", "Arrowroot or potato starch in equal amounts"]},
+    {"ingredient": "self-raising flour", "aliases": ["self rising flour", "self-rising flour"], "options": ["1 cup plain flour with 1 1/2 tsp baking powder and 1/4 tsp salt"]},
+    {"ingredient": "baking powder", "aliases": [], "options": ["1/4 tsp baking soda plus 1/2 tsp cream of tartar per teaspoon"]},
+    {"ingredient": "brown sugar", "aliases": [], "options": ["1 cup white sugar with 1 tbsp molasses per cup"]},
+    {"ingredient": "suet", "aliases": ["beef suet"], "options": ["Vegetable suet in equal amounts", "Very cold grated butter or vegetable shortening"]},
+    {"ingredient": "lard", "aliases": [], "options": ["Vegetable shortening in equal amounts", "Cold butter, for a softer pastry"]},
+    {"ingredient": "gruyere", "aliases": ["gruyère"], "options": ["Emmental, Comté or another good melting Swiss-style cheese"]},
+    {"ingredient": "parmesan", "aliases": ["parmigiano"], "options": ["Grana Padano or Pecorino Romano; pecorino is saltier"]},
+    {"ingredient": "worcestershire sauce", "aliases": ["worcester sauce"], "options": ["Soy sauce with a few drops of vinegar and a pinch of sugar"]},
+    {"ingredient": "stock", "aliases": ["chicken stock", "beef stock", "vegetable stock", "broth"], "options": ["A stock cube dissolved in water; hold back other salt until the end"]},
+    {"ingredient": "breadcrumbs", "aliases": ["bread crumbs", "panko"], "options": ["Crushed plain crackers or cornflakes", "Rolled oats pulsed briefly"]},
+    {"ingredient": "mustard", "aliases": ["dijon mustard"], "options": ["1 tsp dry mustard powder with 1 tsp water and a drop of vinegar per tablespoon"]}
+  ]
+}
