@@ -22,7 +22,8 @@
 
 	handle /api/* {
 		request_body {
-			max_size 64KB
+			# Enough for a 30-second voice clip
+			max_size 1MB
 		}
 		reverse_proxy {$BACKEND_ORIGIN} {
 			header_up Host {upstream_hostport}

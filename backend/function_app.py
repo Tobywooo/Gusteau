@@ -8,6 +8,7 @@ GET    /recipes?q=&cuisine=&course=&max_minutes=&skip=    search, or browse when
 GET    /recipes/{id}?servings= | ?scale=  full recipe with scaled amounts
 GET    /facets                           cuisines and courses with counts
 GET    /techniques/{name}                technique reference card
+POST   /transcribe        WAV audio in the body       speech to text, up to 30 seconds
 POST   /sessions          {recipe_id?, step?, scale?, timers?}    start a session
 GET    /sessions/{id}                    resume a session
 PATCH  /sessions/{id}     {recipe_id?, step?, scale?, timers?}    save progress
@@ -25,13 +26,14 @@ from typing import Any
 import azure.functions as func
 from azurefunctions.extensions.http.fastapi import JSONResponse, Request, Response, StreamingResponse
 
-from gusteau import agent, recipes
+from gusteau import agent, model_api, recipes
 from gusteau.context import get_context
 from gusteau.errors import GusteauError, NotFoundError, ValidationError
 from gusteau.storage import check_id
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.FUNCTION)
 log = logging.getLogger("gusteau")
+MAX_AUDIO_BYTES = 1_000_000  # about 30 seconds of 16 kHz mono
 logging.getLogger("azure").setLevel(logging.WARNING)
 
 
@@ -41,7 +43,9 @@ def api(handler: Callable[[Request, dict[str, Any]], Any]):
     async def wrapper(req: Request) -> Response:
         try:
             body: dict[str, Any] = {}
-            if req.method in ("POST", "PATCH"):
+            if (req.headers.get("content-type") or "").startswith("audio/"):
+                body = {"audio": await req.body()}
+            elif req.method in ("POST", "PATCH"):
                 try:
                     body = json.loads(await req.body() or b"{}")
                 except ValueError as exc:
@@ -102,7 +106,7 @@ def _progress(body: dict[str, Any]) -> dict[str, Any]:
 def health(req, body):
     settings = get_context().settings
     return {"status": "ok", "index": settings.search_index_name, "llm_model": settings.llm_model,
-            "embedding_model": settings.embedding_model, "retrieval_mode": settings.retrieval_mode}
+            "embedding_model": settings.embedding_model, "retrieval_mode": settings.retrieval_mode, "speech": bool(settings.asr_model)}
 
 
 @app.route(route="recipes", methods=["GET"])
@@ -137,6 +141,20 @@ def get_technique(req, body):
     if not found:
         raise NotFoundError("No entry for that technique.")
     return found
+
+
+@app.route(route="transcribe", methods=["POST"])
+@api
+def transcribe(req, body):
+    settings = get_context().settings
+    audio = body.get("audio", b"")
+    if not settings.asr_model:
+        raise NotFoundError("Speech recognition isn't set up on the server.")
+    if audio[:4] != b"RIFF" or audio[8:12] != b"WAVE":
+        raise ValidationError("Send the recording as WAV audio.")
+    if len(audio) > MAX_AUDIO_BYTES:
+        raise ValidationError("That recording is too long.")
+    return {"text": model_api.transcribe(settings, audio)}
 
 
 @app.route(route="sessions", methods=["POST"])

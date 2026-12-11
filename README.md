@@ -19,6 +19,10 @@ Browser ──▶ Cloudflare (login) ──▶ Unraid: React site + proxy ──
                                                                     └─ Model API         answers and calls tools
 ```
 
+![How cooking requests, updates and recipe imports flow through Gusteau](docs/project-flow.svg)
+
+Speech goes to Qwen3-ASR when `ASR_MODEL` is set. If it isn't, or the model stops answering, the browser's own speech service is used.
+
 The backend follows the same design as [folio_ai](https://github.com/Tobywooo/folio_ai). See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams, design decisions and limits.
 

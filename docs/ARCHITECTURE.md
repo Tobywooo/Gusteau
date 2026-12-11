@@ -4,6 +4,12 @@ Gusteau uses the same backend design as [folio_ai](https://github.com/Tobywooo/f
 Azure AI Search and an OpenAI-compatible model API. The front end is a React site on a home Unraid server, reached through
 Cloudflare.
 
+## The whole project
+
+![How cooking requests, updates and recipe imports flow through Gusteau](project-flow.svg)
+
+Speech goes to Qwen3-ASR when `ASR_MODEL` is set. If it isn't, or the model stops answering, the browser's own speech service is used.
+
 ## System
 
 ```mermaid
@@ -76,7 +82,9 @@ sequenceDiagram
 | Simple commands skip the second model call | A timer or a page turn already has a known result, so it responds in about half the time. |
 | Earlier tool calls are replayed to the model | Without them the model began claiming "Done, it's doubled" without doing it. |
 | One search document per recipe, not chunks | Recipes are short and the screen needs the whole recipe. |
-| Speech uses the browser's own engines | It needs no GPU, so replacing the server's graphics card can't break it. See Limits. |
+| The site records short clips and sends them to Qwen3-ASR through the backend | Voice works in any modern browser, recordings only go to our own servers, and the model's key stays hidden. |
+| The browser's speech service is the fallback | Voice keeps working if the speech model is down or its graphics card is being replaced. |
+| Speech is detected by loudness compared with the background | It adapts to a fan or hob and needs no extra download. A sudden noise can still produce a clip, which is ignored unless it sounds like a request. |
 
 ## The assistant
 
@@ -128,8 +136,9 @@ could otherwise run code on the home network.
 
 ## Limits
 
-- **Chrome and Edge send microphone audio to Google or Microsoft** to recognise it. Running Whisper on the Unraid server
-  would keep it private and is the natural next step. Firefox has no speech recognition, so it's typing only.
+- **Without the speech model, Chrome and Edge send microphone audio to Google or Microsoft** to recognise it, and Firefox is
+  typing only.
+- With the speech model, a spoken "next" has to be transcribed first, so it isn't instant like the button.
 - Gusteau doesn't listen while he's speaking, so stopping him mid-sentence takes a tap.
 - Amounts written inside a step ("add 2 cups of wine") aren't scaled, only the ingredient list is. The screen says so.
 - Only about a third of recipes list servings or a time. The rest can be scaled by ×½ and ×2, and say "Time not listed".

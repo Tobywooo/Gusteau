@@ -58,6 +58,11 @@ class Settings:
     llm_max_tokens: int
     llm_disable_thinking: bool
 
+    # Speech to text. Off while asr_model is empty, and the site then uses the browser's own speech service.
+    asr_base_url: str
+    asr_api_key: str
+    asr_model: str
+
     embedding_base_url: str
     embedding_api_key: str
     embedding_model: str
@@ -94,6 +99,9 @@ def get_settings() -> Settings:
         llm_temperature=_number("LLM_TEMPERATURE", 0.2, float),
         llm_max_tokens=_number("LLM_MAX_TOKENS", 600),
         llm_disable_thinking=_optional("LLM_DISABLE_THINKING", "true").lower() in ("1", "true", "yes"),
+        asr_base_url=_optional("ASR_API_BASE_URL", _required("LLM_API_BASE_URL")).rstrip("/"),
+        asr_api_key=_optional("ASR_API_KEY", _required("LLM_API_KEY")),
+        asr_model=_optional("ASR_MODEL", ""),
         embedding_base_url=_required("EMBEDDING_API_BASE_URL").rstrip("/"),
         embedding_api_key=_required("EMBEDDING_API_KEY"),
         embedding_model=_required("EMBEDDING_MODEL"),

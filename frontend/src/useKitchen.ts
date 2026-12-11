@@ -31,6 +31,7 @@ export function useKitchen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
   const [voice, setVoice] = useState(false);
+  const [serverSpeech, setServerSpeech] = useState(false);
   const [resume, setResume] = useState<{ recipe: Recipe; step: number; scale: number } | null>(null);
   const [chatOpen, setChatOpen] = useState(false); // expanded to full screen; only phones have this, elsewhere it is always in full view
   const [notice, setNotice] = useState(""); // short feedback about what hands-free just heard
@@ -62,7 +63,7 @@ export function useKitchen() {
   }, []);
 
   useEffect(() => {
-    void api.wake(); // Azure sleeps when idle; start it before the first question
+    void api.wake().then((health) => setServerSpeech(!!health?.speech)); // also starts Azure, which sleeps when idle
     const saved = localStorage.getItem(SESSION_KEY);
     if (!saved) return;
     const restored = api.session(saved);
@@ -142,7 +143,7 @@ export function useKitchen() {
 
   // -------------------------------------------------------------- actions
 
-  const speech = useSpeech((text, mode) => hear(text, mode));
+  const speech = useSpeech(serverSpeech, (text, mode) => hear(text, mode));
   const { say, hush, speaking } = speech;
 
   useEffect(() => {

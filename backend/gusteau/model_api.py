@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -18,13 +19,14 @@ log = logging.getLogger(__name__)
 
 _RETRY_STATUSES = {408, 429, 500, 502, 503, 504}
 _MAX_ATTEMPTS = 3
+_http = requests.Session()  # keeps connections open between calls, which more than halves the time of short ones
 
 
 def _post(url: str, api_key: str, payload: dict[str, Any], timeout: float, stream: bool = False) -> requests.Response:
     last_error = ""
     for attempt in range(_MAX_ATTEMPTS):
         try:
-            resp = requests.post(
+            resp = _http.post(
                 url,
                 headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
                 json=payload,
@@ -130,3 +132,30 @@ def embed(settings: Settings, texts: list[str]) -> list[list[float]]:
             )
         vectors.extend(batch_vectors)
     return vectors
+
+
+def clean_transcript(text: str) -> str:
+    """Qwen3-ASR can answer "language English<asr_text>How hot?"; keep only what was said."""
+    said = " ".join(text.rsplit("<asr_text>", 1)[-1].replace("</asr_text>", " ").split())
+    return said if re.search(r"[A-Za-z0-9]", said) else ""  # silence can come back as a stray "嗯。"
+
+
+def transcribe(settings: Settings, wav: bytes) -> str:
+    """Turn a short WAV clip into text. A failure isn't retried: a late answer is worse than asking the cook to repeat it."""
+    request = {
+        "headers": {"Authorization": f"Bearer {settings.asr_api_key}"},
+        "files": {"file": ("speech.wav", wav, "audio/wav")},
+        "data": {"model": settings.asr_model, "response_format": "json"},
+        "timeout": (5, 20),
+    }
+    url = f"{settings.asr_base_url}/audio/transcriptions"
+    try:
+        try:
+            resp = _http.post(url, **request)
+        except requests.ConnectionError:  # usually a kept-open connection that the other side closed while idle
+            resp = _http.post(url, **request)
+        if not resp.ok:
+            raise ModelAPIError(f"The speech API returned HTTP {resp.status_code}: {resp.text[:300]}")
+        return clean_transcript(resp.json()["text"])
+    except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
+        raise ModelAPIError(f"The speech API failed: {type(exc).__name__}") from exc

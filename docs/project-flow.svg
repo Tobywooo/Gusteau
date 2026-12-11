@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Flow diagram of Gusteau: cooking requests, updates and recipe import"><defs><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1d3a8f"/></marker><marker id="u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#a8690a"/></marker></defs><rect width="1600" height="1000" fill="#f5f7fb"/><text x="40" y="52" font-size="30" font-weight="700" fill="#151b2e" text-anchor="start">Gusteau: how the whole project fits together</text>
+<line x1="1090" y1="42" x2="1140" y2="42" stroke="#1d3a8f" stroke-width="2.5" marker-end="url(#b)"/>
+<text x="1152" y="47" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Someone cooking</text>
+<line x1="1310" y1="42" x2="1360" y2="42" stroke="#a8690a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#u)"/>
+<text x="1372" y="47" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Updates and recipes</text>
+<path d="M1440 170 V120 H170 V164" fill="none" stroke="#1d3a8f" stroke-width="2.5" marker-end="url(#b)"/>
+<text x="805" y="110" font-size="15" font-weight="400" fill="#151b2e" text-anchor="middle">The answer comes back through the same chain, word by word, with any changes to the screen</text>
+<rect x="40" y="170" width="260" height="230" rx="14" fill="#ffffff" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="58" y="202" font-size="19" font-weight="700" fill="#1d3a8f" text-anchor="start">Cook&#x27;s device</text>
+<text x="58" y="225" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">React site in the browser</text>
+<text x="58" y="255" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Recipes, steps and timers</text>
+<text x="58" y="279" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Chat, always visible</text>
+<text x="58" y="303" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Records voice, reads aloud</text>
+<text x="58" y="327" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">“Next” and “Back” buttons</text>
+<text x="58" y="351" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">are instant, with no server</text>
+<rect x="390" y="170" width="190" height="230" rx="14" fill="#ffffff" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="408" y="202" font-size="19" font-weight="700" fill="#1d3a8f" text-anchor="start">Cloudflare</text>
+<text x="408" y="225" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">gusteau.tobywong.ai</text>
+<text x="408" y="255" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Email-code login</text>
+<text x="408" y="279" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Secure tunnel to</text>
+<text x="408" y="303" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">the home server</text>
+<rect x="670" y="170" width="210" height="230" rx="14" fill="#ffffff" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="688" y="202" font-size="19" font-weight="700" fill="#1d3a8f" text-anchor="start">Unraid server</text>
+<text x="688" y="225" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">Caddy in a container</text>
+<text x="688" y="255" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Serves the website</text>
+<text x="688" y="279" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Passes questions on</text>
+<text x="688" y="303" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">and adds the secret</text>
+<text x="688" y="327" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">key to each request</text>
+<rect x="950" y="140" width="310" height="450" rx="18" fill="#e4eafa" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="970" y="161" font-size="14" font-weight="700" fill="#55607a" text-anchor="start">Azure</text>
+<rect x="970" y="170" width="270" height="230" rx="14" fill="#ffffff" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="988" y="202" font-size="19" font-weight="700" fill="#1d3a8f" text-anchor="start">Azure Function App</text>
+<text x="988" y="225" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">Python backend</text>
+<text x="988" y="255" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Gets voice turned into text</text>
+<text x="988" y="279" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Builds the prompt with the</text>
+<text x="988" y="303" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">recipe and safety rules</text>
+<text x="988" y="327" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Runs Gusteau&#x27;s 11 tools</text>
+<text x="988" y="351" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Scales and converts in code</text>
+<rect x="1330" y="170" width="230" height="230" rx="14" fill="#ffffff" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="1348" y="202" font-size="19" font-weight="700" fill="#1d3a8f" text-anchor="start">Model server</text>
+<text x="1348" y="225" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">api.tobywong.ai</text>
+<text x="1348" y="252" font-size="15" font-weight="700" fill="#151b2e" text-anchor="start">Qwen3-ASR-1.7B</text>
+<text x="1348" y="272" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">voice to text</text>
+<text x="1348" y="302" font-size="15" font-weight="700" fill="#151b2e" text-anchor="start">qwen3.8-27b</text>
+<text x="1348" y="322" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">answers, picks tools</text>
+<text x="1348" y="352" font-size="15" font-weight="700" fill="#151b2e" text-anchor="start">qwen3-embedding</text>
+<text x="1348" y="372" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">search by meaning</text>
+<path d="M300 285 H384" fill="none" stroke="#1d3a8f" stroke-width="2.5" marker-end="url(#b)"/>
+<path d="M580 285 H664" fill="none" stroke="#1d3a8f" stroke-width="2.5" marker-end="url(#b)"/>
+<path d="M880 285 H964" fill="none" stroke="#1d3a8f" stroke-width="2.5" marker-end="url(#b)"/>
+<path d="M1240 285 H1324" fill="none" stroke="#1d3a8f" stroke-width="2.5" marker-end="url(#b)"/>
+<text x="342" y="273" font-size="14" font-weight="400" fill="#55607a" text-anchor="middle">or text</text>
+<text x="622" y="273" font-size="14" font-weight="400" fill="#55607a" text-anchor="middle">Signed in</text>
+<text x="917" y="273" font-size="14" font-weight="400" fill="#55607a" text-anchor="middle">+ key</text>
+<text x="1293" y="255" font-size="14" font-weight="400" fill="#55607a" text-anchor="middle">Voice</text>
+<text x="1293" y="273" font-size="14" font-weight="400" fill="#55607a" text-anchor="middle">or text</text>
+<text x="342" y="255" font-size="14" font-weight="400" fill="#55607a" text-anchor="middle">Voice</text>
+<rect x="970" y="470" width="84" height="98" rx="12" fill="#fff" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="1012" y="497" font-size="15" font-weight="700" fill="#1d3a8f" text-anchor="middle">AI Search</text>
+<text x="1012" y="523" font-size="14" font-weight="400" fill="#151b2e" text-anchor="middle">finds</text>
+<text x="1012" y="543" font-size="14" font-weight="400" fill="#151b2e" text-anchor="middle">recipes</text>
+<rect x="1063" y="470" width="84" height="98" rx="12" fill="#fff" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="1105" y="497" font-size="15" font-weight="700" fill="#1d3a8f" text-anchor="middle">Blob</text>
+<text x="1105" y="523" font-size="14" font-weight="400" fill="#151b2e" text-anchor="middle">full</text>
+<text x="1105" y="543" font-size="14" font-weight="400" fill="#151b2e" text-anchor="middle">recipes</text>
+<rect x="1156" y="470" width="84" height="98" rx="12" fill="#fff" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="1198" y="497" font-size="15" font-weight="700" fill="#1d3a8f" text-anchor="middle">Tables</text>
+<text x="1198" y="523" font-size="14" font-weight="400" fill="#151b2e" text-anchor="middle">progress</text>
+<text x="1198" y="543" font-size="14" font-weight="400" fill="#151b2e" text-anchor="middle">and chats</text>
+<path d="M1105 406 V464" fill="none" stroke="#1d3a8f" stroke-width="2.5" marker-end="url(#b)" marker-start="url(#b)"/>
+<text x="1118" y="440" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">Look up, save</text>
+<text x="40" y="462" font-size="17" font-weight="700" fill="#151b2e" text-anchor="start">A spoken question, step by step</text>
+<circle cx="53" cy="494" r="13" fill="#1d3a8f"/>
+<text x="53" y="499" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="78" y="499" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">The browser records it and sends the clip</text>
+<circle cx="53" cy="528" r="13" fill="#1d3a8f"/>
+<text x="53" y="533" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="78" y="533" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Qwen3-ASR-1.7B turns it into text</text>
+<circle cx="53" cy="562" r="13" fill="#1d3a8f"/>
+<text x="53" y="567" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="78" y="567" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">qwen3.8-27b answers, and can change the screen</text>
+<circle cx="53" cy="596" r="13" fill="#1d3a8f"/>
+<text x="53" y="601" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="78" y="601" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">The browser reads the answer aloud</text>
+<rect x="670" y="490" width="210" height="78" rx="14" fill="#fdf3d7" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="688" y="522" font-size="19" font-weight="700" fill="#151b2e" text-anchor="start">Image registry</text>
+<text x="688" y="545" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">On GitHub</text>
+<rect x="40" y="700" width="200" height="120" rx="14" fill="#fdf3d7" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="58" y="732" font-size="19" font-weight="700" fill="#151b2e" text-anchor="start">Laptop</text>
+<text x="58" y="762" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Code changes</text>
+<text x="58" y="786" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">are pushed</text>
+<rect x="340" y="700" width="220" height="120" rx="14" fill="#fdf3d7" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="358" y="732" font-size="19" font-weight="700" fill="#151b2e" text-anchor="start">GitHub</text>
+<text x="358" y="762" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">Stores the code and</text>
+<text x="358" y="786" font-size="15" font-weight="400" fill="#151b2e" text-anchor="start">starts the workflows</text>
+<rect x="660" y="680" width="230" height="76" rx="14" fill="#fdf3d7" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="678" y="712" font-size="19" font-weight="700" fill="#151b2e" text-anchor="start">Build the site</text>
+<text x="678" y="735" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">Test, then package it</text>
+<rect x="660" y="780" width="230" height="76" rx="14" fill="#fdf3d7" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="678" y="812" font-size="19" font-weight="700" fill="#151b2e" text-anchor="start">Deploy the backend</text>
+<text x="678" y="835" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">Test, deploy, health check</text>
+<rect x="660" y="890" width="230" height="76" rx="14" fill="#fdf3d7" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="678" y="922" font-size="19" font-weight="700" fill="#151b2e" text-anchor="start">Import recipes</text>
+<text x="678" y="945" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">Started by hand</text>
+<rect x="340" y="890" width="220" height="76" rx="14" fill="#fdf3d7" stroke="#c5cfe3" stroke-width="1.5"/>
+<text x="358" y="922" font-size="19" font-weight="700" fill="#151b2e" text-anchor="start">Wikibooks Cookbook</text>
+<text x="358" y="945" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">3,756 recipes</text>
+<path d="M240 760 H334" fill="none" stroke="#a8690a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#u)"/>
+<path d="M560 745 H610 V718 H654" fill="none" stroke="#a8690a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#u)"/>
+<path d="M560 775 H610 V818 H654" fill="none" stroke="#a8690a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#u)"/>
+<path d="M560 928 H654" fill="none" stroke="#a8690a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#u)"/>
+<path d="M775 680 V574" fill="none" stroke="#a8690a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#u)"/>
+<path d="M775 490 V406" fill="none" stroke="#a8690a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#u)"/>
+<text x="788" y="443" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">Checks every</text>
+<text x="788" y="461" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">5 minutes</text>
+<path d="M890 818 H1060 V596" fill="none" stroke="#a8690a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#u)"/>
+<text x="903" y="808" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">New backend</text>
+<path d="M890 915 H1205 V596" fill="none" stroke="#a8690a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#u)"/>
+<text x="903" y="905" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">Recipes and search index</text>
+<path d="M896 945 H1440 V406" fill="none" stroke="#a8690a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#u)" marker-start="url(#u)"/>
+<text x="1222" y="935" font-size="14" font-weight="400" fill="#55607a" text-anchor="start">Recipes turned into numbers</text></svg>

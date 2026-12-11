@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { api } from "./api";
 import { speakable } from "./format";
+import { type Microphone, openMicrophone } from "./recorder";
 
 interface RecognitionResult {
   isFinal: boolean;
@@ -26,20 +28,28 @@ const PROBLEMS: Record<string, string> = {
   "not-allowed": "The microphone is blocked. Allow it in your browser's site settings.",
   "service-not-allowed": "This browser doesn't allow speech recognition here. Try Chrome or Edge.",
   "audio-capture": "No microphone was found.",
-  network: "Speech recognition needs an internet connection.",
+  network: "This browser can’t reach its speech service. Open Gusteau in Chrome or Edge, or turn off any VPN or ad blocker. You can still type.",
 };
 
 export type Listening = "off" | "once" | "handsfree";
 
+const canRecord = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof AudioWorkletNode !== "undefined";
+const ONCE_WAIT_MS = 8000; // after a tap, how long to wait for someone to start talking
+
 /**
- * Speech in and out using the browser's own engines. The microphone pauses while Gusteau talks so he doesn't hear himself.
+ * Speech in and out. With `serverSpeech`, recordings go to Gusteau's own speech model. Otherwise, or if that model stops
+ * answering, the browser's speech service is used. The microphone pauses while Gusteau talks so he doesn't hear himself.
  */
-export function useSpeech(onHeard: (text: string, mode: Listening) => void) {
+export function useSpeech(serverSpeech: boolean, onHeard: (text: string, mode: Listening) => void) {
   const [mode, setMode] = useState<Listening>("off");
   const [speaking, setSpeaking] = useState(false);
   const [interim, setInterim] = useState("");
   const [problem, setProblem] = useState("");
+  const [serverDown, setServerDown] = useState(false);
+  const useServer = serverSpeech && !serverDown && canRecord;
   const queued = useRef(0);
+  const isSpeaking = useRef(false);
+  const microphone = useRef<Microphone | null>(null);
   const heard = useRef(onHeard);
   useEffect(() => {
     heard.current = onHeard;
@@ -70,7 +80,72 @@ export function useSpeech(onHeard: (text: string, mode: Listening) => void) {
   }, []);
 
   useEffect(() => {
-    if (mode === "off" || speaking || !Recogniser) return;
+    isSpeaking.current = speaking;
+    microphone.current?.pause(speaking);
+  }, [speaking]);
+
+  useEffect(() => {
+    if (mode === "off" || !useServer) return;
+    let active = true;
+    let failures = 0;
+    let giveUp = 0;
+    let queue = Promise.resolve(); // clips are answered in the order they were spoken
+
+    const transcribe = async (wav: ArrayBuffer) => {
+      if (active) setInterim("One moment…");
+      try {
+        const { text } = await api.transcribe(wav);
+        failures = 0;
+        setProblem("");
+        if (text && active) heard.current(text, mode); // not if they switched it off meanwhile
+      } catch {
+        failures += 1;
+        // Twice in a row isn't a blip. The browser's service may still work, and if not, typing does.
+        const stopped = failures >= 2 || mode === "once";
+        setProblem(stopped && !Recogniser ? "Gusteau can’t hear right now. You can still type." : "I missed that. Please say it again.");
+        if (stopped && Recogniser) setServerDown(true);
+        else if (stopped) setMode("off");
+      } finally {
+        setInterim("");
+      }
+    };
+
+    openMicrophone(
+      (wav) => {
+        if (mode === "once") {
+          window.clearTimeout(giveUp);
+          microphone.current?.pause(true); // one question per tap
+          queue = queue.then(() => transcribe(wav)).then(() => setMode((now) => (active && now === "once" ? "off" : now)));
+        } else queue = queue.then(() => transcribe(wav));
+      },
+      (talking) => {
+        if (talking) window.clearTimeout(giveUp);
+        setInterim(talking ? "Listening…" : "");
+      },
+    ).then(
+      (opened) => {
+        if (!active) return opened.stop(); // switched off while the permission prompt was open
+        microphone.current = opened;
+        opened.pause(isSpeaking.current);
+        if (mode === "once") giveUp = window.setTimeout(() => setMode("off"), ONCE_WAIT_MS);
+      },
+      (error: DOMException) => {
+        if (!active) return;
+        setProblem(PROBLEMS[error.name === "NotFoundError" ? "audio-capture" : "not-allowed"]);
+        setMode("off");
+      },
+    );
+    return () => {
+      active = false;
+      window.clearTimeout(giveUp);
+      microphone.current?.stop();
+      microphone.current = null;
+      setInterim("");
+    };
+  }, [mode, useServer]);
+
+  useEffect(() => {
+    if (mode === "off" || speaking || useServer || !Recogniser) return;
     let active = true;
     let failures = 0;
     const recogniser = new Recogniser();
@@ -88,7 +163,9 @@ export function useSpeech(onHeard: (text: string, mode: Listening) => void) {
       setInterim(partial);
     };
     recogniser.onerror = (event) => {
-      if (PROBLEMS[event.error]) {
+      // A short dropout shouldn't end hands-free, so try again a few times first (onend restarts it).
+      if (event.error === "network" && mode === "handsfree" && failures < 3) failures += 1;
+      else if (PROBLEMS[event.error]) {
         setProblem(PROBLEMS[event.error]);
         setMode("off");
       } else if (event.error !== "no-speech" && event.error !== "aborted") failures += 1;
@@ -112,14 +189,15 @@ export function useSpeech(onHeard: (text: string, mode: Listening) => void) {
       active = false;
       recogniser.abort();
     };
-  }, [mode, speaking]);
+  }, [mode, speaking, useServer]);
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
   const listen = useCallback((next: Listening) => {
-    setProblem(Recogniser ? "" : "This browser can't listen. Use Chrome, Edge or Safari, or type your question.");
-    if (Recogniser) setMode(next);
-  }, []);
+    const able = useServer || Recogniser;
+    setProblem(able ? "" : "This browser can't listen. Use Chrome, Edge or Safari, or type your question.");
+    if (able) setMode(next);
+  }, [useServer]);
 
   return { mode, listen, speaking, say, hush, interim, problem, clearProblem: () => setProblem("") };
 }

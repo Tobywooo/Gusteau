@@ -40,7 +40,9 @@ export interface Facets {
 }
 
 export const api = {
-  wake: () => request("/health").catch(() => undefined),
+  wake: () => request<{ speech?: boolean }>("/health").catch(() => undefined),
+  transcribe: (wav: ArrayBuffer) =>
+    request<{ text: string }>("/transcribe", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: wav, signal: AbortSignal.timeout(20_000) }),
   facets: () => request<Facets>("/facets"),
   search: (filters: Filters, skip = 0, signal?: AbortSignal) => {
     const params = new URLSearchParams({ skip: String(skip) });

@@ -25,7 +25,7 @@ jobs:
       - run: ruff check . ../scripts ../eval
       - run: python -m pytest
       - name: Check every route registers
-        run: python -c "import function_app; n = len(function_app.app.get_functions()); print(n, 'functions'); assert n >= 10"
+        run: python -c "import function_app; n = len(function_app.app.get_functions()); print(n, 'functions'); assert n >= 11"
 
   frontend:
     runs-on: ubuntu-latest

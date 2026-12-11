@@ -61,7 +61,7 @@ jobs:
           import function_app
           names = sorted(f.get_function_name() for f in function_app.app.get_functions())
           print(len(names), 'functions:', ', '.join(names))
-          assert len(names) >= 10, 'expected at least 10 functions'
+          assert len(names) >= 11, 'expected at least 11 functions'
           "
           find . \( -name __pycache__ -o -name .pytest_cache -o -name .ruff_cache \) -type d -prune -exec rm -rf {} +
 
@@ -121,6 +121,9 @@ jobs:
           LLM_MODEL: ${{ secrets.LLM_MODEL || vars.LLM_MODEL }}
           LLM_TEMPERATURE: ${{ secrets.LLM_TEMPERATURE || vars.LLM_TEMPERATURE }}
           LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS || vars.LLM_MAX_TOKENS }}
+          ASR_MODEL: ${{ vars.ASR_MODEL }}
+          ASR_API_BASE_URL: ${{ vars.ASR_API_BASE_URL }}
+          ASR_API_KEY: ${{ secrets.ASR_API_KEY }}
           EMBEDDING_API_BASE_URL: ${{ secrets.EMBEDDING_API_BASE_URL || vars.EMBEDDING_API_BASE_URL }}
           EMBEDDING_API_KEY: ${{ secrets.EMBEDDING_API_KEY || vars.EMBEDDING_API_KEY }}
           EMBEDDING_MODEL: ${{ secrets.EMBEDDING_MODEL || vars.EMBEDDING_MODEL }}
@@ -135,6 +138,7 @@ jobs:
                     LLM_API_BASE_URL LLM_API_KEY LLM_MODEL
                     EMBEDDING_API_BASE_URL EMBEDDING_API_KEY EMBEDDING_MODEL EMBEDDING_DIMENSIONS"
           optional="AZURE_SEARCH_INDEX_NAME LLM_TEMPERATURE LLM_MAX_TOKENS LLM_DISABLE_THINKING EMBEDDING_BATCH_SIZE
+                    ASR_MODEL ASR_API_BASE_URL ASR_API_KEY
                     TABLE_PREFIX RETRIEVAL_MODE CHAT_HISTORY_TURNS"
           missing=()
           for name in $required; do [ -n "${!name}" ] || missing+=("$name"); done

@@ -36,6 +36,7 @@ Repository **Settings → Secrets and variables → Actions**. "Same as folio_ai
 | `AZURE_SEARCH_ENDPOINT` | Same as folio_ai |
 | `LLM_API_BASE_URL`, `LLM_MODEL` | Same as folio_ai |
 | `EMBEDDING_API_BASE_URL`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | Same as folio_ai |
+| `ASR_MODEL` (optional) | Name of the speech model, such as `qwen3-asr`. Leave it out to use the browser's speech service. |
 
 Don't copy folio_ai's `AZURE_SEARCH_INDEX_NAME` or its storage connection string. Gusteau uses its own.
 
